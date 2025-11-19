@@ -1,65 +1,114 @@
-import Image from "next/image";
+"use client"
+import React, { useState } from 'react'
+import axios from "axios"
+import Swal from "sweetalert2";
+import { useRouter } from 'next/navigation';
 
-export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+function page() {
+  const [username,setUsername]=useState("");
+  const [password,setPassword]=useState("");
+  const [message,setMessage]=useState("");
+
+
+const errorAlert=()=>{
+  
+ Swal.fire({
+  title: "Incorrect Username or Password",
+  text: "Please check your credentials and try again.",
+  imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9oE-1rYoTsTbUl83taR-X-STbXEG8PcyZBOAYt8p-K6g88_ocKKj7m34huokusP9GVoQ&usqp=CAU",
+  imageWidth: 250,
+  imageHeight:250,
+  imageAlt: "Error Image",
+  confirmButtonText: "Ok",
+  width: 600,
+
+  padding: "1em",
+  color: "#716add",
+  backdrop: `
+    rgba(0,0,123,0.4)
+    left top
+    no-repeat
+  `
+});
+  // background: "#fff url(https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQOlG-YWi2Gof5M7abNC8ufSGhzjiZRGlVSzA&s)",
 }
+
+const router=useRouter();
+
+  const handleLogin= async(e)=>{
+    e.preventDefault();
+    
+    const params=new URLSearchParams();
+    params.append("username",username);
+    params.append("password",password);
+  
+  try{
+    const responce=await axios.post("http://127.0.0.1:8000/login",params,{
+      headers:{
+        "Content-Type":"application/x-www-form-urlencoded",
+      },
+    });
+
+   if (responce.status===200){
+    setMessage(`Login success! Token :${responce.data.access_token}`)
+    router.push("/predict");
+   }
+
+  }
+  
+  catch(err){
+    if (err.response){
+      setMessage(err.response.data.detail || "Login failed");
+    }else{
+      setMessage("Network error");
+      // errorAlert();
+    }
+  }
+
+  };
+
+  
+
+
+
+
+  return (
+    <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-8">
+
+  <div className="mt-35 sm:mx-auto sm:w-full sm:max-w-sm">
+    <form onSubmit={handleLogin}  method="POST" className="space-y-6">
+      <div>
+        <label htmlFor="username" className="block text-sm/6 font-medium text-gray-100">username: </label>
+        <div className="mt-2">
+          <input id="username" type="email" 
+            value={username}  onChange={(e) => setUsername(e.target.value)}
+          name="username" required autoComplete="username" className="block w-full rounded-md bg-white/5 px-3 py-1.5 text-base text-white outline-1 -outline-offset-1 outline-white/10 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6" />
+        </div>
+      </div>
+
+
+      <div>
+        <div className="flex items-center justify-between">
+          <label htmlFor="password" 
+          className="block text-sm/6 font-medium text-gray-100">Password: </label>
+         
+        </div>
+        <div className="mt-2">
+          <input id="password"
+        value={password}  onChange={(e) => setPassword(e.target.value)}
+        type="password" name="password" 
+        required autoComplete="current-password" className="block w-full rounded-md bg-white/5 px-3 py-1.5 text-base text-white outline-1 -outline-offset-1 outline-white/10 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6" />
+        </div>
+      </div>
+
+      <div>
+        <button type="submit" className="flex w-full justify-center rounded-md bg-indigo-500 px-3 py-1.5 text-sm/6 font-semibold text-white hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500">Sign in</button>
+      </div>
+            {message && <p>{message}</p>}
+    </form>
+  </div>
+</div>
+  )
+}
+
+export default page
