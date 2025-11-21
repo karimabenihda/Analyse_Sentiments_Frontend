@@ -41,29 +41,32 @@ const router=useRouter();
     const params=new URLSearchParams();
     params.append("username",username);
     params.append("password",password);
-  
   try{
-    const responce=await axios.post("http://127.0.0.1:8000/login",params,{
-      headers:{
-        "Content-Type":"application/x-www-form-urlencoded",
-      },
-    });
+    const response = await axios.post("http://127.0.0.1:8000/login", { username, password }, {
+  headers: { "Content-Type": "application/json" },
+});
 
-   if (responce.status===200){
-    setMessage(`Login success! Token :${responce.data.access_token}`)
+   if (response.status===200){
+      setMessage(`Login success! Token: ${response.data.access_token}`);
     router.push("/predict");
    }
 
   }
   
-  catch(err){
-    if (err.response){
-      setMessage(err.response.data.detail || "Login failed");
-    }else{
-      setMessage("Network error");
-      // errorAlert();
+catch(err) {
+  if (err.response) {
+    const detail = err.response.data.detail;
+
+    if (Array.isArray(detail)) {
+      setMessage(detail.map(d => d.msg).join(", "));
+    } else {
+      setMessage(detail || "Login failed");
     }
+  } else {
+    setMessage("Network error");
   }
+}
+
 
   };
 
